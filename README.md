@@ -22,7 +22,7 @@ Morador abre a página → preenche nome/torre/apto → clica em enviar
 |---|---|
 | Texto da campanha, e-mails de destino, WhatsApp | `index.html` de cada pasta (GitHub) |
 | Registros de participação (data, campanha, torre) | Aba **Registros** da planilha |
-| O "contador" (o código que grava na planilha) | Apps Script dentro da planilha |
+| O "contador" (o código que grava na planilha) | Projeto Apps Script independente (script.google.com), que aponta para a planilha pelo `PLANILHA_ID` |
 
 A planilha **nunca** guarda nome, apartamento ou texto. Guarda só data, campanha e torre.
 
@@ -49,14 +49,15 @@ Cada pasta com um `index.html` vira um endereço do mesmo site. O `index.html` d
 
 ### 1.1 Planilha + contador
 
-1. Crie uma Google Sheet com o nome **Participações Fantasy 2**.
-2. Na planilha, vá em **Extensões → Apps Script**.
-3. Apague o código que aparece e cole todo o conteúdo de `contador.gs`. Salve (ícone de disquete).
+1. Crie uma Google Sheet com o nome **Participações Fantasy 2** e copie o ID dela (no endereço, entre `/d/` e `/edit`).
+2. Abra **script.new**. O script fica **independente**, fora da planilha: o projeto criado por Extensões → Apps Script deu erro.
+3. Apague o código que aparece, cole todo o conteúdo de `contador.gs` e confira se `PLANILHA_ID` é o ID da sua planilha. Salve (ícone de disquete).
 4. No menu de funções (ao lado de **Run / Executar**), escolha **`configurar`** e clique em **Run**.
    - Clique em **Authorize access**, escolha sua conta, depois **Advanced → Go to … (unsafe) → Allow**.
    - Isso cria a aba **Registros** com as colunas `Data | Campanha | Torre`.
+   - Para testar pelo editor, rode **`testar`**: deve aparecer uma linha `teste` na planilha.
 5. Clique em **Deploy → New deployment**:
-   - Engrenagem ⚙ → **Web app**
+   - Engrenagem ⚙ → **só Web app** (não marque Library)
    - **Execute as:** Me
    - **Who has access:** **Anyone** (não "Anyone with Google account")
    - **Deploy**
@@ -212,6 +213,8 @@ Mantenha o `contador.gs` do repositório igual ao código do Apps Script, como b
 | Botões cinza / não clicam | Nome, torre ou apto vazios | Preencher os três campos |
 | "Contador não configurado." | `CONTADOR_URL` vazia | Colar a URL `/exec` |
 | "Não foi possível carregar agora." | URL errada, `/dev` em vez de `/exec`, ou acesso não está em **Anyone** | Conferir a URL e o *Who has access* em Manage deployments |
+| "Page Not Found" / "unable to open the file" na URL `/exec` | Implantação com defeito ou várias contas Google logadas | Testar em janela anônima; se persistir, **New deployment** (só Web app) e usar a URL nova |
+| "An unknown error has occurred" ao rodar no editor | Projeto do Apps Script com defeito | Criar um projeto novo em script.new com o mesmo `contador.gs` |
 | Contador não sobe no meu teste | Aparelho já contou nessa campanha | Usar aba anônima |
 | `{"erro":"campanha ausente"}` | URL testada sem `?c=...` | Normal. Inclua `?c=codigo` |
 | "Abrir no meu app de e-mail" não faz nada | Celular sem app de e-mail configurado | Usar **Abrir no Gmail** ou **Copiar texto** |
