@@ -29,7 +29,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .chk{display:flex;gap:10px;align-items:center;font-weight:600;margin:18px 0 10px;cursor:pointer}.chk input{width:22px;height:22px;margin:0}
 .wa{background:#1fa855;color:#fff}
 .link{background:none;border:0;padding:8px 0;font:inherit;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:44px}
-#cnt{font-size:20px;font-weight:800}
+#cnt{font-size:20px;font-weight:800;white-space:pre-line}
 #msg{min-height:22px;color:var(--ok);font-weight:600;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -85,13 +85,16 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
   const CC   = ["subsindico@exemplo.com", "conselho@exemplo.com"];
   const ASSUNTO = "Sugestões: canal de pautas e votação com prazo estendido";
   const WHATS = "5585XXXXXXXXX";      // DDI+DDD+número, só dígitos
-  const CONTADOR_URL = "";            // URL do Apps Script (/exec); vazio = sem contador
+  const CONTADOR_URL = "https://script.google.com/macros/s/AKfycbxjo2EoGElqxZK3yNlKc1PumxbNSFLpDmhzuYTDO11D_3DFU8nNBHL3VyZQvuctX3DP/exec";            // URL do Apps Script (/exec); vazio = sem contador
+  const CAMPANHA = "pautas-votacao-2026-12"; // código único desta sugestão (letras, números, hífen)
   // ============================
 
+  const CHAVE = "sug-contou-" + CAMPANHA;
   function contar(){
     if (!CONTADOR_URL) return;
-    try { if (localStorage.getItem("sug-contou")) return; localStorage.setItem("sug-contou","1"); } catch(_) {}
-    fetch(CONTADOR_URL + "?acao=add").catch(() => {});
+    try { if (localStorage.getItem(CHAVE)) return; localStorage.setItem(CHAVE,"1"); } catch(_) {}
+    const q = "?acao=add&c=" + encodeURIComponent(CAMPANHA) + "&torre=" + encodeURIComponent($("torre").value);
+    fetch(CONTADOR_URL + q).catch(() => {});
   }
 
   function whatsTexto(d){
@@ -166,9 +169,11 @@ Torre ${d.torre}, apto ${d.apto}`;
     if (!CONTADOR_URL) { c.textContent = "Contador não configurado."; return; }
     c.textContent = "Carregando…";
     try {
-      const r = await fetch(CONTADOR_URL);
+      const r = await fetch(CONTADOR_URL + "?c=" + encodeURIComponent(CAMPANHA));
       const j = await r.json();
-      c.textContent = j.n + (j.n === 1 ? " morador já participou" : " moradores já participaram");
+      const n = Number(j.n) || 0;
+      const t = Object.keys(j.porTorre || {}).sort().map(k => "Torre " + k + ": " + Number(j.porTorre[k])).join(" · ");
+      c.textContent = n + (n === 1 ? " morador já participou" : " moradores já participaram") + (t ? "\n" + t : "");
     } catch(_) { c.textContent = "Não foi possível carregar agora."; }
   });
 
