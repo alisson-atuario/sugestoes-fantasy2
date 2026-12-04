@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugestões Fantasy 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#eef1f5);--mut:light-dark(#5b6470,#9aa4b1);--line:light-dark(#dfe3e8,#262c35);--card:light-dark(#f5f7fa,#161b22);--acc:#0a5cff;--ok:#00a05a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 56px}
+h1{font-weight:800;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:18px;margin:30px 0 10px}
+p{margin:0 0 14px}.mut{color:var(--mut);font-size:15px}
+.camp{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;color:inherit;text-decoration:none}
+.camp:hover{border-color:var(--acc)}
+.camp:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.camp b{display:block;font-size:17px;margin-bottom:4px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;margin-top:8px}
+.aberta{background:var(--ok);color:#fff}.fechada{background:var(--line);color:var(--mut)}
+.encerrada{opacity:.75}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Sugestões dos moradores</h1>
+  <p>Escolha uma campanha para enviar sua sugestão à síndica pelo seu próprio e-mail.</p>
+  <h2 id="tA">Abertas</h2>
+  <div id="abertas"></div>
+  <h2 id="tE">Encerradas</h2>
+  <div id="encerradas"></div>
+  <p class="mut">Iniciativa de moradores. Não é um canal oficial do condomínio.</p>
+</main>
+
+<script>
+{
+  // ====== LISTA DE CAMPANHAS ======
+  // pasta: nome da pasta no repositório | encerrada: false ou true
+  const CAMPANHAS = [
+    {
+      pasta: "pautas-votacao",
+      titulo: "Canal de pautas e votação com prazo estendido",
+      descricao: "Um espaço visível para sugestões de pauta e votações abertas por mais tempo após a assembleia.",
+      inicio: "04/12/2026",
+      encerrada: false
+    }
+  ];
+  // ================================
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const card = c => `<a class="camp${c.encerrada ? " encerrada" : ""}" href="./${encodeURIComponent(c.pasta)}/">
+      <b>${esc(c.titulo)}</b>
+      <span class="mut">${esc(c.descricao)}</span><br>
+      <span class="tag ${c.encerrada ? "fechada" : "aberta"}">${c.encerrada ? "Encerrada" : "Aberta"}</span>
+      <span class="mut"> · desde ${esc(c.inicio)}</span>
+    </a>`;
+
+  const ab = CAMPANHAS.filter(c => !c.encerrada);
+  const en = CAMPANHAS.filter(c => c.encerrada);
+  document.getElementById("abertas").innerHTML = ab.length ? ab.map(card).join("") : '<p class="mut">Nenhuma campanha aberta no momento.</p>';
+  document.getElementById("encerradas").innerHTML = en.map(card).join("");
+  document.getElementById("tE").hidden = !en.length;
+}
+</script>
+</body>
+</html>
