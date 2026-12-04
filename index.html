@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugestões para as assembleias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14171c,#eef1f5);--mut:light-dark(#5b6470,#9aa4b1);--line:light-dark(#dfe3e8,#262c35);--card:light-dark(#f5f7fa,#161b22);--acc:#0a5cff;--ok:#00a05a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 56px}
+h1{font-weight:800;font-size:clamp(28px,6vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px}.mut{color:var(--mut);font-size:15px}
+ol{padding-left:20px;margin:0 0 18px}li{margin-bottom:8px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}
+.prev{white-space:pre-wrap;font-size:15px;max-height:340px;overflow:auto}
+.btns{display:grid;gap:10px;margin-top:16px}
+.btn{display:block;text-align:center;min-height:48px;padding:13px;border-radius:10px;font:600 16px Figtree,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.pri{background:var(--acc);color:#fff}.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.off{opacity:.4;pointer-events:none}
+.to{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin:18px 0 10px;cursor:pointer}.chk input{width:22px;height:22px;margin:0}
+.wa{background:#1fa855;color:#fff}
+.link{background:none;border:0;padding:8px 0;font:inherit;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:44px}
+#cnt{font-size:20px;font-weight:800}
+#msg{min-height:22px;color:var(--ok);font-weight:600;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Sugestões para as nossas assembleias</h1>
+  <p>Preencha seus dados e envie o e-mail <b>pela sua própria conta</b> para a síndica, com cópia para o subsíndico e o conselho. Quanto mais moradores enviarem, mais força as propostas têm.</p>
+  <ol>
+    <li><b>Espaço visível para sugestões de pauta:</b> um lugar onde todos possam registrar sugestões, ver as dos outros, reagir e acompanhar o status de cada uma.</li>
+    <li><b>Votação com prazo estendido:</b> votações que fiquem abertas por mais tempo depois da assembleia, para quem não consegue participar no horário.</li>
+  </ol>
+
+  <form id="f" autocomplete="on">
+    <label for="nome">Seu nome</label>
+    <input id="nome" name="nome" required>
+    <div class="row">
+      <div><label for="torre">Torre</label>
+        <select id="torre" name="torre" required>
+          <option value="">Selecione</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        </select></div>
+      <div><label for="apto">Apartamento</label>
+        <input id="apto" name="apto" inputmode="numeric" required></div>
+    </div>
+    <label for="com">Comentário pessoal <span class="mut">(opcional, mas recomendado)</span></label>
+    <textarea id="com" name="com" placeholder="Ex.: Trabalho no horário das assembleias e nunca consigo votar."></textarea>
+  </form>
+
+  <div class="card">
+    <div class="to" id="to"></div>
+    <p style="margin-top:10px"><b id="subj"></b></p>
+    <div class="prev" id="prev"></div>
+    <div class="btns">
+      <a class="btn pri off" id="bMail" href="#">Abrir no meu app de e-mail</a>
+      <a class="btn sec off" id="bGmail" href="#" target="_blank" rel="noopener">Abrir no Gmail (navegador)</a>
+      <button class="btn sec off" id="bCopy" type="button">Copiar texto e endereços</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="cWa"> Enviar também pelo WhatsApp da síndica</label>
+    <a class="btn wa off" id="bWa" href="#" target="_blank" rel="noopener" hidden>Abrir conversa no WhatsApp</a>
+    <div id="msg" aria-live="polite"></div>
+    <p class="mut" id="hint">Preencha nome, torre e apartamento para liberar os botões.</p>
+  </div>
+  <p class="mut">Esta página não envia nada sozinha nem guarda seus dados. Ela só monta o e-mail, e quem envia é você.</p>
+  <p class="mut"><button type="button" class="link" id="bCnt">Ver quantos moradores já participaram</button></p>
+  <p id="cnt" hidden></p>
+</main>
+
+<script>
+{
+  // ====== CONFIGURE AQUI ======
+  const PARA = ["sindica@exemplo.com"];
+  const CC   = ["subsindico@exemplo.com", "conselho@exemplo.com"];
+  const ASSUNTO = "Sugestões: canal de pautas e votação com prazo estendido";
+  const WHATS = "5585XXXXXXXXX";      // DDI+DDD+número, só dígitos
+  const CONTADOR_URL = "";            // URL do Apps Script (/exec); vazio = sem contador
+  // ============================
+
+  function contar(){
+    if (!CONTADOR_URL) return;
+    try { if (localStorage.getItem("sug-contou")) return; localStorage.setItem("sug-contou","1"); } catch(_) {}
+    fetch(CONTADOR_URL + "?acao=add").catch(() => {});
+  }
+
+  function whatsTexto(d){
+    const com = d.com.trim() ? "\n\n" + d.com.trim() : "";
+    return `Olá, Lorena! Sou ${d.nome}, Torre ${d.torre}, apto ${d.apto}. Enviei também por e-mail duas sugestões para as assembleias:
+
+1. Um espaço visível (no app Condomínio ou no Condfy) para registrar sugestões de pauta, ver as dos outros, reagir e acompanhar o status.
+2. Votações abertas por mais tempo (24 a 72 h) após a assembleia, para quem não pode participar no horário.${com}
+
+Obrigado(a)!`;
+  }
+
+  const $ = id => document.getElementById(id);
+  const f = $("f");
+
+  function corpo(d){
+    const com = d.com.trim() ? "\n" + d.com.trim() + "\n" : "";
+    return `Olá, Lorena,
+
+Sou ${d.nome}, morador(a) da Torre ${d.torre}, apto ${d.apto}. Venho reforçar duas sugestões para aumentar a participação e a transparência nas assembleias:
+
+1. Um espaço único e visível (de preferência no app Condomínio/Superlógica ou no Condfy) onde qualquer morador possa registrar sugestões de pauta, ver as dos outros, reagir/comentar e acompanhar o status de cada uma (em análise, incluída, não incluída e o motivo).
+
+2. Votações abertas por mais tempo (por exemplo, 24 a 72 horas) após a discussão em assembleia, com a descrição de cada pauta disponível, para que quem não pode participar no horário também consiga votar.
+${com}
+Peço que essas sugestões sejam consideradas, inclusive como pauta da próxima assembleia.
+
+Atenciosamente,
+${d.nome}
+Torre ${d.torre}, apto ${d.apto}`;
+  }
+
+  function dados(){
+    return { nome:$("nome").value.trim(), torre:$("torre").value, apto:$("apto").value.trim(), com:$("com").value };
+  }
+
+  function atualiza(){
+    const d = dados();
+    const ok = d.nome && d.torre && d.apto;
+    const ph = { nome:d.nome||"[seu nome]", torre:d.torre||"[X]", apto:d.apto||"[XXX]", com:d.com };
+    const txt = corpo(ph);
+    $("to").textContent = "Para: " + PARA.join(", ") + "  ·  Cc: " + CC.join(", ");
+    $("subj").textContent = ASSUNTO;
+    $("prev").textContent = txt;
+
+    const e = encodeURIComponent;
+    $("bMail").href = "mailto:" + PARA.join(",") + "?cc=" + e(CC.join(",")) + "&subject=" + e(ASSUNTO) + "&body=" + e(txt);
+    $("bGmail").href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + e(PARA.join(",")) + "&cc=" + e(CC.join(",")) + "&su=" + e(ASSUNTO) + "&body=" + e(txt);
+    $("bWa").href = "https://wa.me/" + WHATS + "?text=" + e(whatsTexto(ph));
+    for (const id of ["bMail","bGmail","bCopy","bWa"]) $(id).classList.toggle("off", !ok);
+    $("hint").style.display = ok ? "none" : "";
+    try { localStorage.setItem("sug-assembleia", JSON.stringify(d)); } catch(_) {}
+  }
+
+  $("bCopy").addEventListener("click", async () => {
+    const d = dados();
+    const t = "Para: " + PARA.join(", ") + "\nCc: " + CC.join(", ") + "\nAssunto: " + ASSUNTO + "\n\n" + corpo(d);
+    try { await navigator.clipboard.writeText(t); $("msg").textContent = "Copiado! Cole no seu e-mail e envie."; }
+    catch(_) { $("msg").textContent = "Não consegui copiar. Selecione o texto acima e copie manualmente."; }
+  });
+
+  try {
+    const s = JSON.parse(localStorage.getItem("sug-assembleia") || "null");
+    if (s) { $("nome").value = s.nome||""; $("torre").value = s.torre||""; $("apto").value = s.apto||""; $("com").value = s.com||""; }
+  } catch(_) {}
+
+  for (const id of ["bMail","bGmail","bCopy","bWa"]) $(id).addEventListener("click", contar);
+  $("cWa").addEventListener("change", ev => { $("bWa").hidden = !ev.target.checked; });
+
+  $("bCnt").addEventListener("click", async () => {
+    const c = $("cnt"); c.hidden = false;
+    if (!CONTADOR_URL) { c.textContent = "Contador não configurado."; return; }
+    c.textContent = "Carregando…";
+    try {
+      const r = await fetch(CONTADOR_URL);
+      const j = await r.json();
+      c.textContent = j.n + (j.n === 1 ? " morador já participou" : " moradores já participaram");
+    } catch(_) { c.textContent = "Não foi possível carregar agora."; }
+  });
+
+  f.addEventListener("input", atualiza);
+  f.addEventListener("submit", ev => ev.preventDefault());
+  atualiza();
+}
+</script>
+</body>
+</html>
